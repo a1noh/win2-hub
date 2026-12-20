@@ -173,11 +173,21 @@
   }
 
   // ── 탭 정의 ───────────────────────────────────────────────
-  var TABS = [
+  var ALL_TABS = [
     { id: "main",    label: "🏠 메인" },
     { id: "skyroom", label: "📘 스카이룸" },
     { id: "archive", label: "🗄️ 보관함" }
   ];
+  // data.js 의 tabs: [...] 에 적힌 탭만 보이고, 첫 번째가 기본 탭. 없으면 전부.
+  var TABS = (function () {
+    var want = DATA.tabs;
+    if (!want || !want.length) return ALL_TABS;
+    var picked = want.map(function (id) {
+      return ALL_TABS.filter(function (t) { return t.id === id; })[0];
+    }).filter(Boolean);
+    return picked.length ? picked : ALL_TABS;
+  })();
+  var DEFAULT_TAB = TABS[0].id;
 
   // 🔒 사이트 전체 비밀번호 게이트 (가벼운 UI 잠금 — 강력한 보안은 아님).
   //   비밀번호 원문은 코드에 없고, SHA-256 해시만 저장해 비교합니다.
@@ -194,7 +204,7 @@
   }
 
   function setActive(tabId, updateHash) {
-    if (!TABS.some(function (t) { return t.id === tabId; })) tabId = "main";
+    if (!TABS.some(function (t) { return t.id === tabId; })) tabId = DEFAULT_TAB;
     TABS.forEach(function (t) {
       var panel = document.getElementById("panel-" + t.id);
       var btn = document.getElementById("tab-" + t.id);
@@ -428,29 +438,32 @@
     header.appendChild(el("div", "updated", upd));
     app.appendChild(header);
 
+    var single = TABS.length < 2; // 탭이 하나뿐이면 탭바 없이 그 화면만
     var nav = el("nav", "tabs");
-    nav.setAttribute("role", "tablist");
+    if (!single) nav.setAttribute("role", "tablist");
     TABS.forEach(function (t) {
       var b = el("button", "tab", esc(t.label));
       b.type = "button";
       b.id = "tab-" + t.id;
-      b.setAttribute("role", "tab");
+      if (!single) b.setAttribute("role", "tab");
       b.addEventListener("click", function () { setActive(t.id); });
       nav.appendChild(b);
     });
+    if (single) nav.style.display = "none";
     app.appendChild(nav);
 
     var main = el("div", "panels");
     TABS.forEach(function (t) {
       var panel = el("section", "panel");
       panel.id = "panel-" + t.id;
-      panel.setAttribute("role", "tabpanel");
+      if (!single) panel.setAttribute("role", "tabpanel");
       main.appendChild(panel);
     });
     app.appendChild(main);
 
     // 🏠 메인: 고정 정보(있으면) + 다가오는 모든 일정 한 피드 (가까운 순)
     var pMain = document.getElementById("panel-main");
+    if (pMain) {
     var pinned = buildPinned(DATA.pinned);
     if (pinned) pMain.appendChild(pinned);
     pMain.appendChild(el("h2", "panel-h", "🗓️ 다가오는 일정 " + '<span class="count">' + upcoming.length + "</span>"));
@@ -459,22 +472,27 @@
       pMain.appendChild(el("h2", "panel-h sub", "📅 미리 알아두기 " + '<span class="count">' + ahead.length + "</span>"));
       pMain.appendChild(buildCardGrid(ahead, ""));
     }
+    }
 
     // 📘 스카이룸 매뉴얼
     var pSky = document.getElementById("panel-skyroom");
-    pSky.appendChild(el("h2", "panel-h", "📘 " + esc((DATA.skyroom && DATA.skyroom.title) || "스카이룸")));
-    pSky.appendChild(buildSkyroom(DATA.skyroom));
+    if (pSky) pSky.appendChild(el("h2", "panel-h", "📘 " + esc((DATA.skyroom && DATA.skyroom.title) || "스카이룸")));
+    if (pSky) pSky.appendChild(buildSkyroom(DATA.skyroom));
 
     // 🗄️ 보관함 (지난 것 전부, 최신순 — 그냥 한 줄 목록)
     var pAr = document.getElementById("panel-archive");
-    pAr.appendChild(el("h2", "panel-h", "🗄️ 보관함 " + '<span class="count">' + past.length + "</span>"));
-    pAr.appendChild(buildCardGrid(past, "보관된 공지가 없습니다."));
+    if (pAr) {
+      pAr.appendChild(el("h2", "panel-h", "🗄️ 보관함 " + '<span class="count">' + past.length + "</span>"));
+      pAr.appendChild(buildCardGrid(past, "보관된 공지가 없습니다."));
+    }
 
     // 초기 탭 = 해시 또는 메인
     var initial = (location.hash || "").replace("#", "");
-    setActive(initial || "main", false);
+    // 숨긴 탭의 해시(#main 등)로 들어오면 기본 탭으로 보내고 주소도 고침
+    var known = TABS.some(function (t) { return t.id === initial; });
+    setActive(known ? initial : DEFAULT_TAB, !!initial && !known);
     window.addEventListener("hashchange", function () {
-      setActive((location.hash || "").replace("#", "") || "main", false);
+      setActive((location.hash || "").replace("#", "") || DEFAULT_TAB, false);
     });
   }
 

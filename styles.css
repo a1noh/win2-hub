@@ -129,6 +129,8 @@ body.no-scroll { overflow: hidden; }
 }
 @media (min-width: 1020px) {
   .card-grid { grid-template-columns: repeat(3, 1fr); }
+  /* 스카이룸은 카드 2장(예배 전/후) → 2단으로 꽉 채움 */
+  #panel-skyroom .card-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* ── 카드 ─────────────────────────────────────────────── */

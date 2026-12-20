@@ -40,7 +40,13 @@
    ============================================================= */
 
 window.HUB_DATA = {
-  updated: "2026-11-18",
+  updated: "2026-12-20",
+
+  // ── 보이는 탭 ─────────────────────────────────────────────
+  //   여기 적힌 탭만 화면에 나옵니다 (첫 번째가 처음 열리는 탭).
+  //   지금은 📘 스카이룸만 열어 둠. 다시 열려면: ["main", "skyroom", "archive"]
+  //   (메인/보관함 공지 내용은 아래 items 에 그대로 남아 있습니다.)
+  tabs: ["skyroom"],
 
   // ── 고정(핀) 정보 — 🏠 메인 맨 위에 항상 표시 ─────────────
   //   날짜 없는 상시 정보용 (예: 셀 모임 시간, 자주 쓰는 링크).
@@ -105,7 +111,10 @@ window.HUB_DATA = {
             tag: "꼭!",
             photos: [{ src: "images/skyroom-lockbox.jpg", thumb: "images/thumbs/skyroom-lockbox.jpg", caption: "음향부스 왼쪽 락박스 (Master Lock)" }]
           },
-          { text: "음향부스 전원 끄기 — 방법은 전도사님이 알려주실 예정 (확정되면 업데이트)" },
+          {
+            text: "음향부스 전원 끄기 - 사진의 전원 스위치 아래쪽(O) 눌러서 끄기",
+            photos: [{ src: "images/skyroom-sound-power.jpg", thumb: "images/thumbs/skyroom-sound-power.jpg", caption: "음향부스 전원 스위치 — 사용 후 아래쪽(O)을 눌러 꺼 주세요" }]
+          },
           { text: "8층 헌금함도 4층창고로 가야함" }
         ]
       }
