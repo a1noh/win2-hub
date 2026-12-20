@@ -115,7 +115,7 @@ window.HUB_DATA = {
             text: "음향부스 전원 끄기 - 사진의 전원 스위치 아래쪽(O) 눌러서 끄기",
             photos: [{ src: "images/skyroom-sound-power.jpg", thumb: "images/thumbs/skyroom-sound-power.jpg", caption: "음향부스 전원 스위치 — 사용 후 아래쪽(O)을 눌러 꺼 주세요" }]
           },
-          { text: "8층 헌금함도 4층창고로 가야함" }
+          { text: "8층 헌금함 + 헌금함팻말 같이 4층창고로 가야함" }
         ]
       }
     ]
